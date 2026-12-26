@@ -1,0 +1,66 @@
+server:
+    username: "unbound"
+    directory: "/etc/unbound"
+    chroot: ""
+    interface: 127.0.0.1
+    port: 5335
+    do-ip4: yes
+    do-ip6: no
+    do-udp: yes
+    do-tcp: yes
+    access-control: 127.0.0.0/8 allow
+    access-control: 0.0.0.0/0 refuse
+    module-config: "validator iterator"
+    root-hints: "/etc/unbound/root.hints"
+    # auto-trust-anchor-file: "/etc/unbound/root.key"
+    harden-glue: yes
+    harden-dnssec-stripped: yes
+    harden-below-nxdomain: yes
+    harden-algo-downgrade: yes
+    harden-referral-path: no
+    use-caps-for-id: no
+    qname-minimisation: yes
+    qname-minimisation-strict: no
+    aggressive-nsec: yes
+    val-clean-additional: yes
+    hide-identity: yes
+    hide-version: yes
+    deny-any: yes
+    minimal-responses: yes
+    prefetch: yes
+    prefetch-key: yes
+    serve-expired: yes
+    serve-expired-ttl: 86400
+    serve-expired-client-timeout: 1800
+    cache-min-ttl: 300
+    cache-max-ttl: 86400
+    infra-host-ttl: 900
+    num-threads: 1
+    msg-cache-slabs: 1
+    rrset-cache-slabs: 1
+    infra-cache-slabs: 1
+    key-cache-slabs: 1
+    msg-cache-size: 16m
+    rrset-cache-size: 32m
+    key-cache-size: 8m
+    infra-cache-numhosts: 5000
+    neg-cache-size: 4m
+    outgoing-range: 256
+    num-queries-per-thread: 128
+    outgoing-num-tcp: 10
+    incoming-num-tcp: 10
+    so-reuseport: no
+    so-rcvbuf: 1m
+    so-sndbuf: 1m
+    edns-buffer-size: 1232
+    verbosity: 0
+    log-queries: no
+    log-replies: no
+    log-servfail: no
+    include: "/etc/unbound/blocklists/*.conf"
+
+remote-control:
+    control-enable: yes
+    control-interface: 127.0.0.1
+    control-port: 8953
+    control-use-cert: no

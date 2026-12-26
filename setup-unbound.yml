@@ -1,0 +1,80 @@
+---
+- name: install unbound
+  hosts: dns_servers
+  become: true
+
+  tasks:
+    - name: download unbound
+      ansible.builtin.apt:
+        name:
+          - unbound
+          - curl
+          - unbound-anchor
+        state: present
+        update_cache: true
+
+    - name: create blocklist folder
+      ansible.builtin.file:
+        path: /etc/unbound/blocklists
+        state: directory
+        owner: unbound
+        group: unbound
+        mode: "0755"
+
+    - name: dummy blocklist
+      ansible.builtin.copy:
+        content: "# dummy"
+        dest: "/etc/unbound/blocklists/{{ item }}"
+        owner: unbound
+        group: unbound
+        mode: "0644"
+        force: false
+      loop:
+        - "00-whitelist.conf"
+        - "50-synced-blocklist.conf"
+        - "99-custom-block.conf"
+
+    - name: root hints
+      ansible.builtin.get_url:
+        url: https://www.internic.net/domain/named.root
+        dest: /etc/unbound/root.hints
+        owner: unbound
+        group: unbound
+        mode: "0644"
+        force: false
+
+    - name: generate root key
+      ansible.builtin.command: unbound-anchor -a /etc/unbound/root.key
+      args:
+        creates: /etc/unbound/root.key
+      failed_when: false
+      changed_when: true
+
+    - name: set permission root key
+      ansible.builtin.file:
+        path: /etc/unbound/root.key
+        owner: unbound
+        group: unbound
+        mode: "0644"
+
+    - name: deploy unbound.conf
+      ansible.builtin.template:
+        src: unbound.conf.j2
+        dest: /etc/unbound/unbound.conf
+        owner: root
+        group: unbound
+        mode: "0644"
+        validate: "unbound-checkconf %s"
+      notify: Restart unbound
+
+    - name: add service for default
+      ansible.builtin.service:
+        name: unbound
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart unbound
+      ansible.builtin.service:
+        name: unbound
+        state: restarted
